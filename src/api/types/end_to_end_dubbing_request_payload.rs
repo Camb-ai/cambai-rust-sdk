@@ -25,4 +25,8 @@ pub struct EndToEndDubbingRequestPayload {
     pub ai_optimization: Option<Option<bool>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub run_id: Option<Option<i64>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mode: Option<EndToEndDubbingRequestPayloadMode>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prompt: Option<String>,
 }

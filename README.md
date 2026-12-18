@@ -110,6 +110,65 @@ let result = client.text_to_voice.create_text_to_voice(&CreateTextToVoiceRequest
 }, None).await?;
 ```
 
+### 3. Agentic dubbing
+
+Set `mode` to `Agentic` to have the dubbing agent translate, voice, review and render your video. Omit `mode` for the unchanged standard pipeline, or set it to `Standard` explicitly. The optional `prompt` gives the agent direction; it does not replace `target_language` or `target_languages`, one of which is required for agentic dubbing. Other existing dubbing fields keep their meaning. Omitted `mode` and `prompt` are not sent.
+
+Agentic task IDs start with `agent_`. Short clips can take minutes, so poll until completion before fetching the result. A run ID may not exist yet while the task is pending.
+
+```rust
+use camb_api::prelude::*;
+use std::time::Duration;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let client = APIClient::new(ClientConfig {
+        api_key: Some(std::env::var("CAMB_API_KEY")?),
+        ..ClientConfig::default()
+    })?;
+
+    let task = client.dub.end_to_end_dubbing(&EndToEndDubbingRequestPayload {
+        video_url: "https://example.com/video.mp4".to_string(),
+        source_language: Languages::EN_US,
+        target_languages: Some(Some(vec![Languages::FR_FR])),
+        mode: Some(EndToEndDubbingRequestPayloadMode::Agentic),
+        prompt: Some("Keep the tone formal.".to_string()),
+        project_name: None,
+        project_description: None,
+        folder_id: None,
+        target_language: None,
+        selected_audio_tracks: None,
+        add_output_as_an_audio_track: None,
+        chosen_dictionaries: None,
+        ai_optimization: None,
+        run_id: None,
+    }, None).await?;
+    let task_id = task.task_id.ok_or("Dubbing response missing task_id")?;
+
+    let run_id = loop {
+        let status = client.dub.get_end_to_end_dubbing_status(
+            &task_id,
+            &GetEndToEndDubbingStatusQueryRequest::default(),
+            None,
+        ).await?;
+        match status.status {
+            TaskStatus::Pending => tokio::time::sleep(Duration::from_secs(10)).await,
+            TaskStatus::Error => return Err(format!(
+                "Dubbing failed: {:?}; {:?}", status.exception_reason, status.message,
+            ).into()),
+            TaskStatus::Success => break status.run_id.flatten()
+                .ok_or("Successful dubbing response missing run_id")?,
+        }
+    };
+
+    let result = client.dub.get_dubbed_run_info(&Some(run_id), None).await?;
+    println!("{:?}", result);
+    Ok(())
+}
+```
+
+Agentic dubbing is live on dev and staging; production rollout is pending. SDK release should wait for that rollout.
+
 ## License
 
 This project is licensed under the MIT License.

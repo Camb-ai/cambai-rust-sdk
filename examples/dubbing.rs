@@ -26,6 +26,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         chosen_dictionaries: None,
         ai_optimization: None,
         run_id: None,
+        mode: None,
+        prompt: None,
     }, None).await?;
 
     println!("Dubbing Task Created. Task ID: {:?}", result.task_id);
