@@ -167,8 +167,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-Agentic dubbing is live on dev and staging; production rollout is pending. SDK release should wait for that rollout.
-
 ## License
 
 This project is licensed under the MIT License.
