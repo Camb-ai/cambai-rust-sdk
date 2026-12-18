@@ -41,6 +41,7 @@ pub mod dub_get_dubbing_runs_results_dubbing_results_post_response_value;
 pub mod dubbed_output_in_alt_format_request_payload;
 pub mod dubbing_result;
 pub mod end_to_end_dubbing_request_payload;
+pub mod end_to_end_dubbing_request_payload_mode;
 pub mod exception_reasons;
 pub mod folder;
 pub mod formalities;
@@ -184,6 +185,7 @@ pub use dub_get_dubbing_runs_results_dubbing_results_post_response_value::GetDub
 pub use dubbed_output_in_alt_format_request_payload::DubbedOutputInAltFormatRequestPayload;
 pub use dubbing_result::DubbingResult;
 pub use end_to_end_dubbing_request_payload::EndToEndDubbingRequestPayload;
+pub use end_to_end_dubbing_request_payload_mode::EndToEndDubbingRequestPayloadMode;
 pub use exception_reasons::ExceptionReasons;
 pub use folder::Folder;
 pub use formalities::Formalities;
